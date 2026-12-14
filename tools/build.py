@@ -618,9 +618,7 @@ def characteristics(body):
     out = ['<section data-added class="card"><h3 id="hunter-characteristics">Hunter Characteristics</h3>\n'
            "<p>A reference list added after the guide was written, adapted from the "
            '<a href="https://evil-hunter-tycoon.fandom.com/wiki/Hunter_Characteristics">Evil Hunter Tycoon Wiki</a> '
-           '(<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>). The game’s '
-           '<a href="https://evilhunter.zendesk.com/hc/en-us/articles/360039887431-Hunter-Characteristics">help center</a> '
-           "describes most of them too, without the numbers.</p>\n</section>"]
+           '(<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>).</p>\n</section>']
     for group, rows in CHARACTERISTICS:
         out.append('<section data-added class="card"><h4 id="%s-characteristics">%s</h4>\n<ul>\n%s\n</ul>\n</section>' % (
             group.lower(), group,
