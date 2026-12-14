@@ -7,7 +7,7 @@ Each row: name, rate %, class it is limited to, what wearing it does, collection
 
 CHESTS = [
     ("A", [
-        ("Wings", [
+        ("Wing slot", [
             ("Lunch Pack Costume", 0.5, None, "uses 10% less satiety", "ATK +1.5%"),
             ("Heart Balloon Costume", 0.5, None, "uses 10% less mood", "HP +2.5%"),
             ("Hospital IV Costume", 0.5, None, "uses 10% less stamina", "DEF +5%"),
@@ -68,7 +68,7 @@ CHESTS = [
         ]),
     ]),
     ("B", [
-        ("Wings", [
+        ("Wing slot", [
             ("Butterfly's Wings Costume", 0.2, None, "takes 3% less damage, movement speed +1", "damage to Primate enemies +5%"),
             ("Raven's Wings Costume", 0.2, None, "takes 3% less damage, movement speed +1", "crit damage +5%"),
             ("Fairy's Wings Costume", 0.2, None, "takes 3% less damage, movement speed +1", "crit chance +2%"),
