@@ -6,6 +6,7 @@
 
 Every paragraph, heading and list item must appear once, unchanged and in the
 Doc's order. Anything on a page that isn't the author's text is marked data-ui.
+Sections added since the Doc are marked data-added.
 Only spacing is ignored. Deliberately separate from build.py, so a converter
 mistake can't hide itself.
 """
@@ -64,7 +65,7 @@ class Text(HTMLParser):
         a = dict(attrs)
         if tag == "body":
             self.in_body = True
-        if self.ui or "data-ui" in a:
+        if self.ui or "data-ui" in a or "data-added" in a:
             if tag not in VOID:
                 self.ui.append(tag)
             return

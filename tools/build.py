@@ -558,6 +558,76 @@ MENU = """<div data-ui id="stages">
 """
 
 
+# Added at the author's request, after the Doc: a reference list, not their writing.
+# Adapted from the Evil Hunter Tycoon Wiki (CC BY-SA). Careless and Stingy are swapped
+# between groups to match what the official help center says they do. Don't copy from
+# ehtmanager.com: it forbids it.
+CHARACTERISTICS = [
+    ("Positive", [
+        ("Charismatic", "+5% to party stats in the Dungeon and Colosseum"),
+        ("Energetic", "uses 20% less stamina"),
+        ("Fast Runner", "+10% movement speed"),
+        ("Gambler", "+5% enchantment success rate"),
+        ("Heroic", "+7% ATK SPD, ATK and movement speed"),
+        ("Man of Steel", "takes 10% less damage"),
+        ("Nimble", "+3% evasion"),
+        ("Optimistic", "uses 20% less mood"),
+        ("Rich", "finds 20% more gold when hunting"),
+        ("Sharp", "+3% crit"),
+        ("Skinny", "eats 20% less food"),
+        ("Stingy", "sells items for 20% more"),
+        ("Strong", "+10% ATK"),
+        ("Swift", "+10% ATK SPD"),
+    ]),
+    ("Negative", [
+        ("Baggy Eyes", "uses 20% more stamina"),
+        ("Careless", "sells items for 20% less"),
+        ("Coward", "runs away after just a few hits"),
+        ("Dead Weight", "-5% to party stats in the Dungeon and Colosseum"),
+        ("Dull", "-3% crit"),
+        ("Fragile", "-10% ATK"),
+        ("Laggard", "-10% EXP gain"),
+        ("Overweight", "eats 20% more food"),
+        ("Pessimistic", "uses 20% more mood"),
+        ("Slow", "-10% movement speed"),
+        ("Sluggish", "-3% evasion"),
+        ("Thickheaded", "-10% ATK SPD"),
+    ]),
+    ("Neutral", [
+        ("Addict", "makes a weird noise when drinking a potion"),
+        ("Fearless", "never runs away from battle"),
+        ("Internet Troll", "no effect"),
+        ("Naughty", "no effect"),
+        ("Ordinary", "no effect"),
+        ("Rude", "no effect"),
+        ("Scared of Hospital", "afraid of the Infirmary, and always leaves hunting with low HP"),
+        ("YOLO", "never runs away"),
+    ]),
+]
+
+
+def characteristics(body):
+    """Put the list at the end of the page, with a link where the author raises it."""
+    at = body.find("The last factor is their characteristic")
+    if at < 0:
+        raise SystemExit("characteristics paragraph not found")
+    at = body.index("</p>", at) + len("</p>")
+    body = (body[:at] + '\n<p data-ui class="see"><a href="#hunter-characteristics">'
+            "See every characteristic and what it does</a></p>" + body[at:])
+    # data-added: searchable and in the contents, but not checked against the Doc.
+    out = ['<section data-added class="card"><h3 id="hunter-characteristics">Hunter Characteristics</h3>\n'
+           "<p>A reference list added after the guide was written, adapted from the "
+           '<a href="https://evil-hunter-tycoon.fandom.com/wiki/Hunter_Characteristics">Evil Hunter Tycoon Wiki</a> '
+           '(<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>). The game’s '
+           '<a href="https://evilhunter.zendesk.com/hc/en-us/articles/360039887431-Hunter-Characteristics">help center</a> '
+           "describes most of them too, without the numbers.</p>\n</section>"]
+    for group, rows in CHARACTERISTICS:
+        out.append('<section data-added class="card"><h4 id="%s-characteristics">%s</h4>\n<ul>\n%s\n</ul>\n</section>' % (
+            group.lower(), group,
+            "\n".join("<li><b>%s:</b> %s</li>" % row for row in rows)))
+    return body + "\n" + "\n".join(out)
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -605,6 +675,8 @@ def main():
         else:
             top = '<p data-ui class="home"><a href="index.html">%s</a></p>\n' % TITLE
             body = render(here, links, export, sizes)
+            if filename == "hunter-building.html":
+                body = characteristics(body)
             page_title, short = "%s · %s" % (titles[n], TITLE), titles[n]
 
         pager = []
