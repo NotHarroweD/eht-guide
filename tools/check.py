@@ -22,7 +22,7 @@ SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SNAPSHOT = os.path.join(SITE, "tools", "source.txt")
 PAGES = ["index.html", "difficulty-climbing.html", "torment.html", "boosted.html",
          "super-boosted.html", "hunter-building.html", "runes.html",
-         "front-yard.html", "molar.html", "tools.html"]
+         "front-yard.html", "molar.html", "costume-chests.html", "tools.html"]
 
 # Approved changes: (first paragraph, second paragraph) that are joined on the site.
 JOINS = [("The way", "making your carry Ultimate is so beneficial.")]

@@ -14,7 +14,7 @@ from html.parser import HTMLParser
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["index.html", "difficulty-climbing.html", "torment.html", "boosted.html",
          "super-boosted.html", "hunter-building.html", "runes.html",
-         "front-yard.html", "molar.html", "tools.html"]
+         "front-yard.html", "molar.html", "costume-chests.html", "tools.html"]
 HEADINGS = {"h2", "h3", "h4", "h5", "h6"}
 VOID = {"img", "br", "meta", "link", "input", "hr"}
 

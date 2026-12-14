@@ -553,7 +553,7 @@ MENU = """<div data-ui id="stages">
 <li data-stage="super"><a href="super-boosted.html">Super Boosted</a></li>
 </ol>
 <h2>Guides</h2>
-<nav class="guides"><a href="hunter-building.html">Hunter Building</a><a href="runes.html">Runes</a><a href="front-yard.html">Darkness Front Yard</a><a href="molar.html">Guild Raid: Molar</a><a href="tools.html">Additional Tools</a></nav>
+<nav class="guides"><a href="hunter-building.html">Hunter Building</a><a href="runes.html">Runes</a><a href="front-yard.html">Darkness Front Yard</a><a href="molar.html">Guild Raid: Molar</a><a href="costume-chests.html">Shiny Costume Chests</a><a href="tools.html">Additional Tools</a></nav>
 </div>
 """
 
@@ -626,6 +626,51 @@ def characteristics(body):
     return body + "\n" + "\n".join(out)
 
 
+# Added at the author's request, after the Doc: what's in the two Shiny Costume Chests.
+# The data is in chests.py. It gets its own page, just before Additional Tools.
+CHEST_PAGE, CHEST_TITLE = "costume-chests.html", "Shiny Costume Chests"
+# Where the author mentions Shiny Chests; a link to the lists goes after each.
+CHEST_MENTIONS = {"super-boosted.html": "Crank those Shiny Chests",
+                  "molar.html": "reaching that next Shiny Chest"}
+
+
+def chest_page():
+    chests = runpy.run_path(os.path.join(SITE, "tools", "chests.py"))["CHESTS"]
+    out = ['<h2 data-added id="shiny-costume-chests">%s</h2>' % CHEST_TITLE,
+           '<section data-added class="card"><p>A reference list added after the guide was written, '
+           "from version 1.419 of the game. "
+           "Each line gives the drop rate, what a hunter gets from wearing the costume, "
+           "and the collection bonus.</p>\n</section>"]
+    for letter, groups in chests:
+        out.append('<h3 data-added id="chest-%s">Chest %s</h3>' % (letter.lower(), letter))
+        for group, rows in groups:
+            items = []
+            for name, rate, only, wearing, collection in rows:
+                who = ", %s only" % only if only else ""
+                bonus = ". Collection: %s" % collection if collection else ""
+                items.append('<li><img src="img/chest/%s.png" width="24" height="24" loading="lazy" alt="">'
+                             "<span><b>%s</b> (%g%%%s): %s%s</span></li>" % (
+                                 slugify(name), html.escape(name, quote=False), rate, who, wearing, bonus))
+            out.append('<section data-added class="card"><h4 id="chest-%s-%s">Chest %s: %s</h4>\n<ul class="items">\n%s\n</ul>\n</section>' % (
+                letter.lower(), slugify(group), letter, group, "\n".join(items)))
+    return "\n".join(out)
+
+
+def chest_link(body, phrase):
+    at = body.find(phrase)
+    if at < 0:
+        raise SystemExit("chest mention not found: %s" % phrase)
+    ends = [(body.find(tag, at), tag) for tag in ("</p>", "</li>")]
+    end, tag = min(e for e in ends if e[0] >= 0)
+    see = '<a href="%s">See what is in the Shiny Costume Chests</a>' % CHEST_PAGE
+    if tag == "</p>":
+        end += len(tag)
+        see = '\n<p data-ui class="see">%s</p>' % see
+    else:
+        see = '<span data-ui class="see"><br>%s</span>' % see
+    return body[:end] + see + body[end:]
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -660,9 +705,18 @@ def main():
     sizes = {}
     titles = [TITLE] + [next(norm(plain(i)) for i in p if i["kind"] == "heading")
                         for p in pages[1:]]
-    for n, (filename, _) in enumerate(PAGES):
-        here = pages[n]
-        if n == 0:
+    order = [filename for filename, _ in PAGES]
+    names = dict(zip(order, titles))
+    content_of = dict(zip(order, pages))
+    order.insert(order.index("tools.html"), CHEST_PAGE)
+    names[CHEST_PAGE] = CHEST_TITLE
+    for n, filename in enumerate(order):
+        here = content_of.get(filename)
+        if filename == CHEST_PAGE:
+            top = '<p data-ui class="home"><a href="index.html">%s</a></p>\n' % TITLE
+            body = chest_page()
+            page_title, short = "%s · %s" % (CHEST_TITLE, TITLE), CHEST_TITLE
+        elif n == 0:
             title_item, rest = here[0], here[1:]
             first = next(k for k, i in enumerate(rest) if i["kind"] == "heading")
             top = ('<img data-ui class="mark" src="icon.svg" alt="" width="56" height="56">\n'
@@ -675,15 +729,17 @@ def main():
             body = render(here, links, export, sizes)
             if filename == "hunter-building.html":
                 body = characteristics(body)
-            page_title, short = "%s · %s" % (titles[n], TITLE), titles[n]
+            if filename in CHEST_MENTIONS:
+                body = chest_link(body, CHEST_MENTIONS[filename])
+            page_title, short = "%s · %s" % (names[filename], TITLE), names[filename]
 
         pager = []
         if n > 0:
             pager.append('<a class="prev" href="%s"><small>Previous</small>%s</a>' % (
-                PAGES[n - 1][0], "Start" if n == 1 else html.escape(titles[n - 1])))
-        if n + 1 < len(PAGES):
+                order[n - 1], "Start" if n == 1 else html.escape(names[order[n - 1]])))
+        if n + 1 < len(order):
             pager.append('<a class="next" href="%s"><small>Next</small>%s</a>' % (
-                PAGES[n + 1][0], html.escape(titles[n + 1])))
+                order[n + 1], html.escape(names[order[n + 1]])))
         head = HEAD.format(title=html.escape(page_title), description=html.escape(DESCRIPTION),
                            stage=STAGES.get(filename, "home" if n == 0 else "guide"),
                            short=html.escape(short))

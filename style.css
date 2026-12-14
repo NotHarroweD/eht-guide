@@ -107,6 +107,10 @@ mark.hit{background:color-mix(in srgb,var(--climbing) 35%,transparent);color:inh
 .mark{display:block;image-rendering:pixelated;border-radius:6px;margin-top:8px}
 [data-stage=home] h1{font-size:clamp(3rem,14vw,4.4rem)}
 main .see{margin-top:-4px}
+/* chest lists: the game's own 24px item icons, doubled */
+main ul.items{list-style:none;padding-left:0}
+.items li{display:flex;gap:12px;align-items:flex-start;padding-left:0}
+.card .items img{flex:none;width:48px;height:48px;image-rendering:pixelated}
 .disclaimer{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--link);border-radius:4px;background:var(--panel)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .button{display:flex;align-items:center;min-height:48px;padding:8px 16px;border:2px solid var(--frame);border-radius:4px;color:var(--ink);font-weight:700;text-decoration:none;line-height:1.3}
