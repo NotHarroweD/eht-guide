@@ -70,7 +70,7 @@ h3{font-size:15px;color:var(--ac);margin:14px 0 4px;border-bottom:1px solid var(
 <div id="v-data" hidden><div class="card" id="bak"></div></div>
 <script src="sprites.js"></script>
 <script>var WPC;
-var WL={pdo:["Dodge cast chance",/(\d+)\s*% chance of casting level \d Dodge/i],pba:["Barrier cast chance",/(\d+)\s*% chance of casting level \d Barrier/i],pcu:["Curse cast chance",/(\d+)\s*% chance of casting level \d Curse/i],pst:["Stun chance (2 sec)",/(\d+)\s*% chance of stunning/i],pdl:["Demon Lord transform chance",/(\d+)\s*% chance to transform into a Demon/i],paa:["Archangel transform chance",/(\d+)\s*% chance to transform into an? Arch/i],ig:["Ignores monster DEF",/ignor\w*[^\d]{0,40}DEF[^\d]{0,12}(\d+)/i],mon:["Damage to monsters",/(\d+)\s*%?\s*damage (?:given|dealt) to (?:all )?monster/i],pure:["Pure damage (ignores DEF)",/inflicts? (\d+)/i],cp:["Crit damage to Primates",/(\d+)\s*% of Crit\w* Hit Damage to Primate/i],cast:["",/(\d+)\s*% (?:chance )?(?:to cast|of casting|to grant|of inflicting)|cast at an? (\d+)/i],low:["Damage to enemies under 50% HP",/(\d+)\s*% damage dealt to enemies/i],cd:["Skill cooldown reduction",/(\d+)\s*% of Skill cool/i],eva:["Ignores enemy evasion",/(\d+)\s*% of the enemy'?s? evasion/i],bar:["Less damage during Barrier",/(\d+)\s*% of damage received during/i],chr:["Less crit damage received",/(\d+)\s*% of Crit\w* Hit Damage received/i],pvp:["Less damage from hunters",/(\d+)\s*% damage taken from hunter/i],lv:["",/(?:Wrath|Sky) Lv\.? ?(\d)/i]};</script>
+var WL={pdo:["Dodge cast chance",/(\d+)\s*% chance of casting level \d Dodge/i],pba:["Barrier cast chance",/(\d+)\s*% chance of casting level \d Barrier/i],pcu:["Curse cast chance",/(\d+)\s*% chance of casting level \d Curse/i],pst:["Stun chance (2 sec)",/(\d+)\s*% chance of stunning/i],pdl:["Demon Lord transform chance",/(\d+)\s*% chance to transform into a Demon/i],paa:["Archangel transform chance",/(\d+)\s*% chance to transform into an? Arch/i],ig:["Ignores monster DEF",/ignor\w*[^\d]{0,40}DEF[^\d]{0,12}(\d+)/i],mon:["Damage to monsters",/(\d+)\D{0,10}damage\D{0,20}to\s+(?:all\s+)?monster/i],pure:["Pure damage (ignores DEF)",/inflicts? (\d+)/i],cp:["Crit damage to Primates",/(\d+)\s*% of Crit\w* Hit Damage to Primate/i],cast:["",/(\d+)\s*% (?:chance )?(?:to cast|of casting|to grant|of inflicting)|cast at an? (\d+)/i],low:["Damage to enemies under 50% HP",/(\d+)\s*% damage dealt to enemies/i],cd:["Skill cooldown reduction",/(\d+)\s*% of Skill cool/i],eva:["Ignores enemy evasion",/(\d+)\s*% of the enemy'?s? evasion/i],bar:["Less damage during Barrier",/(\d+)\s*% of damage received during/i],chr:["Less crit damage received",/(\d+)\s*% of Crit\w* Hit Damage received/i],pvp:["Less damage from hunters",/(\d+)\s*% damage taken from hunter/i],lv:["",/(?:Wrath|Sky) Lv\.? ?(\d)/i]};</script>
 <script>
 const SL=["weapon","helmet","armor","gloves","boots","neck","ring","belt"];
 const SN={weapon:"Weapon",helmet:"Helmet",armor:"Armor",gloves:"Gloves",boots:"Boots",neck:"Necklace",ring:"Ring",belt:"Belt"};
@@ -241,7 +241,7 @@ function parseItem(lines){
   else{if(!/^(Increase|Absorb|Life)/i.test(t))return;const c=t.split(/,|Decrease/)[0];v=+((c.match(/\d+/)||[])[0]||0);
    const K=[["MAT",/material/i],["LS",/life ?steal|absorb/i],["CD",/crit\w* hit damage/i],["CC",/crit\w* (hit )?(chance|rate)/i],["Eva",/evasion/i],["AS",/(ATK|attack) ?(SPD|speed)/i],["ATK",/\bATK\b(?! ?SPD)/i],["DEF",/\bDEF\b/i],["HP",/\bHP\b/i],["TYPE",/Demon|Boss|Undead|Primate|Animal/i]];
    let at=1e9;K.forEach(([key,re])=>{const x=c.match(re);if(x&&x.index<at){at=x.index;k=key=="TYPE"?x[0][0].toUpperCase()+x[0].slice(1).toLowerCase():key}})}
-  if(!k||!v)return;out.n++;
+  while(v>99)v=Math.floor(v/10);if(!k||!v)return;out.n++;
   if(g.c=="green")out.temper={k,v};else if(g.c=="pink")out.pink={k,v};else if(g.c=="white")out.rune={k:RN[k]?k:"Other",v};
   else if(["Demon","Boss","Undead","Primate","Animal"].includes(k))out.dmg[k]=(out.dmg[k]||0)+v;else out.lines[k]=(out.lines[k]||0)+v});
  return out}
@@ -279,7 +279,7 @@ async function matchSprite(img,bx,by,bs,slot){const list=window.SPRITES?.[slot];
  const score=(S,t,ox,oy,st)=>{let sum=0,n=0;const f=t/S.m;for(let i=0;i<S.px.length;i+=st){const q=S.px[i],X=ox+q[0]*f|0,Y=oy+q[1]*f|0;n++;if(X<0||Y<0||X>=N||Y>=N){sum+=200;continue}const k=(Y*N+X)*4;sum+=Math.min(200,Math.abs(d[k]-q[2])+Math.abs(d[k+1]-q[3])+Math.abs(d[k+2]-q[4]))}return n?sum/n:999};
  let top=[];for(const u of list){const S=await sprPix(u);let b={v:999};for(let t=56;t<=92;t+=4)for(let ox=0;ox<=N-t;ox+=3)for(let oy=0;oy<=N-t;oy+=3){const v=score(S,t,ox,oy,5);if(v<b.v)b={v,S,t,ox,oy}}if(b.S){top.push(b);top.sort((a,b)=>a.v-b.v);top.length=Math.min(top.length,25)}}
  let best={v:999};for(const b of top)for(let t=b.t-3;t<=b.t+3;t++)for(let ox=b.ox-3;ox<=b.ox+3;ox++)for(let oy=b.oy-3;oy<=b.oy+3;oy++){const v=score(b.S,t,ox,oy,1);if(v<best.v)best={v,u:b.S.u}}
- window.lastScore=best.v;return best.v<100?best.u:""}
+ window.lastScore=best.v;return best.v<75?best.u:""}
 let iconAt=null;
 async function autoSprite(img){const sl=$("ns")?.value;if(!sl)return;const W=img.width,u=await matchSprite(img,...(iconAt||[W*.01,W*.13,W*.31]),sl);if(u){shotIcon=u;$("ocrs").innerHTML=$("ocrs").textContent.trim()+" Picture matched, check it: "+pic({img:u},48)}}
 function runeMap(){let m={};try{m=JSON.parse(localStorage.getItem("eht-runes2"))||{}}catch(e){}return m}
@@ -302,7 +302,7 @@ function weapons(){if(WPC)return WPC;const L=(k,r,l)=>[k,r,l||WL[k][0]],C=(s,r,v
  return WPC=o}
 function wpInputs(n,vals){const e=$("wl");if(e)e.innerHTML=(weapons()[n]||[]).map(([k,r,l],i)=>`<div><label>${l}${r?" ("+r+")":""}</label><input id="w${i}" type="number" value="${(vals||[]).find(x=>x[0]==l)?.[1]||""}"></div>`).join("")}
 function wpRead(text){const bare=v=>v.toLowerCase().replace(/[^a-z ]/g,""),all=bare(text),n=Object.keys(weapons()).filter(k=>all.includes(bare(k))).sort((a,b)=>b.length-a.length)[0];if(!n)return;
- ls_("weapon");$("wp").value=n;const t=text.replace(/[\[\(\{]\s*\d+\s*~\s*\d+[\]\)\}|]*/g," ").replace(/\s+/g," ");wpInputs(n,weapons()[n].map(([k,r,l])=>{const m=t.match(WL[k][1]);return[l,m?+(m[1]||m[2]):0]}));if(!ed)$("nn").value=n}
+ ls_("weapon");$("wp").value=n;const t=text.replace(/[\[\(\{]\s*\d+\s*[~\-—]+\s*\d+[\]\)\}|]*/g," ").replace(/\s+/g," ");wpInputs(n,weapons()[n].map(([k,r,l])=>{const m=t.match(WL[k][1]);return[l,m?+(m[1]||m[2]):0]}));if(!ed)$("nn").value=n}
 function fillForm(ls,head=[]){const o=parseItem(ls),all=ls.map(l=>l.t).join("\n"),set=(id,v)=>{const e=$(id);if(e)e.value=v};
  if(!o.n){$("ocrs").textContent="No item lines found. Try a sharper, uncropped screenshot.";return}
  const top=head.concat(ls.map(l=>l.t).slice(0,6)),nm=itemName(top),typ=top.find(l=>/\bType\b/i.test(l)&&SLOTW.some(x=>x[1].test(l))),hit=SLOTW.find(x=>x[1].test(typ||nm||top.join(" ")));
